@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'q Dorilarni Tashish va Eshelonlashtirish</title>
+    
+    <!-- Tailwind CSS (Dizayn uchun) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Ikonkalar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Dark/Light sozlamalari -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { military: '#2d4a22' } } }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e5e7eb; }
+        ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-track { background: #374151; }
+        .dark ::-webkit-scrollbar-thumb { background: #6b7280; }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-down { animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-100 min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+    <!-- ASOSIY KONTEYNER -->
+    <div class="w-full max-w-[1400px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        
+        <!-- HEADER -->
+        <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gradient-to-r from-green-800 to-green-900 dark:from-gray-900 dark:to-gray-900 text-white">
+            <h1 class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-wide text-center leading-tight">⚔️ O'q Dorilarni Tashish va Eshelonlashtirish</h1>
+            <div class="flex items-center gap-3 shrink-0">
+                <button onclick="toggleLanguage()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg text-sm font-semibold transition" id="langBtn">UZ</button>
+                <button onclick="toggleTheme()" class="bg-white/20 hover:bg-white/30 p-2 rounded-lg transition"><i class="fas fa-moon text-lg" id="themeIcon"></i></button>
+            </div>
+        </div>
+
+        <!-- 3 USTUNLI ASOSIY TANA -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 flex-1">
+            
+            <!-- CHAP USTUN: O'q-dori Tanlash -->
+            <div class="lg:col-span-1 p-4 border-r border-gray-200 dark:border-gray-700 flex flex-col gap-4 bg-gray-50 dark:bg-gray-900/50 h-full">
+                <h2 class="font-bold text-lg border-b pb-2 dark:border-gray-600 flex justify-between items-center">
+                    <span id="labelAmmo">O'q-dorilar</span>
+                    <span class="text-xs bg-blue-500 text-white rounded-full px-2 py-0.5" id="ammoCount">0</span>
+                </h2>
+                
+                <div class="relative">
+                    <button onclick="toggleAmmoMenu()" class="w-full bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border-2 border-dashed border-gray-400 dark:border-gray-500 rounded-xl py-3 flex items-center justify-center gap-2 transition shadow-sm text-sm font-medium" id="addAmmoBtn">
+                        <i class="fas fa-plus"></i> <span id="labelSelectAmmo">Oq dori tanlash</span>
+                    </button>
+
+                    <div id="ammoDropdown" class="hidden bg-white dark:bg-gray-700 rounded-xl shadow-lg p-3 border dark:border-gray-600 absolute z-10 w-full mt-2 slide-down origin-top">
+                        <div class="space-y-1 max-h-48 overflow-y-auto" id="ammoListContainer"></div>
+                        <button onclick="openNewItemModal('ammo')" class="w-full mt-3 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition text-sm">
+                            <i class="fas fa-plus-circle"></i> <span id="labelNewAmmo">Yangi oq dori qo'shish</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tanlangan oq dorilar -->
+                <div id="selectedAmmoList" class="flex-1 space-y-3 overflow-y-auto pr-1 max-h-[400px] mt-2">
+                    <div class="text-gray-400 text-center py-10 text-sm italic" id="emptyAmmoMsg"><span id="labelNoAmmo">Hozircha oq-dori tanlanmagan</span></div>
+                </div>
+            </div>
+
+            <!-- O'RTA USTUN: Transport & Hisobot -->
+            <div class="lg:col-span-2 p-4 flex flex-col gap-4 border-r border-gray-200 dark:border-gray-700">
+                
+                <!-- Transport tanlash -->
+                <div class="bg-gray-50 dark:bg-gray-900/50 p-3 rounded-xl relative">
+                    <h2 class="font-bold text-lg border-b pb-2 dark:border-gray-600 flex justify-between items-center">
+                        <span id="labelTransport">Transport vositalari</span>
+                        <span class="text-xs bg-blue-500 text-white rounded-full px-2 py-0.5" id="transCount">0</span>
+                    </h2>
+                    <div class="mt-2">
+                        <button onclick="toggleTransMenu()" class="w-full bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border-2 border-dashed border-gray-400 dark:border-gray-500 rounded-xl py-3 flex items-center justify-center gap-2 transition shadow-sm text-sm font-medium">
+                            <i class="fas fa-truck"></i> <span id="labelSelectTrans">Transport tanlash</span>
+                        </button>
+                        
+                        <div id="transDropdown" class="hidden bg-white dark:bg-gray-700 rounded-xl shadow-lg p-3 border dark:border-gray-600 absolute z-10 w-full mt-2 slide-down origin-top">
+                            <div class="space-y-1 max-h-48 overflow-y-auto" id="transListContainer"></div>
+                            <button onclick="openNewItemModal('trans')" class="w-full mt-3 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition text-sm">
+                                <i class="fas fa-plus-circle"></i> <span id="labelNewTrans">Yangi transport qo'shish</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Tanlangan transportlar -->
+                    <div id="selectedTransList" class="mt-3 flex flex-wrap gap-2 min-h-[40px]">
+                        <span class="text-gray-400 text-sm italic" id="emptyTransMsg"><span id="labelNoTrans">Hozircha transport tanlanmagan</span></span>
+                    </div>
+                </div>
+
+                <!-- Marsh hisobi -->
+                <div class="grid grid-cols-2 gap-3 bg-gray-50 dark:bg-gray-900/50 p-3 rounded-xl">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-gray-500 dark:text-gray-400"><span id="labelDist">Masofa (km)</span></label>
+                        <input type="number" id="distanceInput" class="w-full bg-white dark:bg-gray-700 rounded-lg p-2 border dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none text-sm" placeholder="0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-gray-500 dark:text-gray-400"><span id="labelSpeed">Tezlik (km/h)</span></label>
+                        <input type="number" id="speedInput" class="w-full bg-white dark:bg-gray-700 rounded-lg p-2 border dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none text-sm" placeholder="0">
+                    </div>
+                </div>
+
+                <!-- Hisoblash Button -->
+                <button onclick="calculateLogistics()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl shadow-lg transition transform hover:scale-[1.01] active:scale-95 text-base sm:text-lg" id="calcBtn">
+                    <i class="fas fa-calculator mr-2"></i> <span id="labelCalc">HISOBLASH</span>
+                </button>
+
+                <!-- Hisobotlar (Log) -->
+                <div class="bg-gray-800 dark:bg-gray-900 rounded-xl p-3 sm:p-4 h-[350px] sm:h-[400px] overflow-y-auto flex flex-col gap-4 shadow-inner text-white relative" id="reportContainer">
+                    <div id="welcomeMessage" class="text-green-400 text-center text-xl font-bold h-full flex items-center justify-center fade-in">
+                        <span id="labelWelcome">Assalomu alaykum! Hush kelibsiz!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- O'NG USTUN: Sozlamalar -->
+            <div class="lg:col-span-1 p-4 bg-gray-50 dark:bg-gray-900/50 border-t lg:border-t-0">
+                <h2 class="font-bold text-lg border-b pb-2 dark:border-gray-600"><span id="labelSettings">Sozlamalar</span></h2>
+                <div class="mt-4 space-y-3">
+                    <button onclick="toggleTheme()" class="w-full bg-white dark:bg-gray-700 p-3 sm:p-4 rounded-xl shadow-sm hover:shadow-md transition flex justify-between items-center text-sm sm:text-base">
+                        <span><i class="fas fa-palette mr-2"></i> <span id="labelTheme">Mavzu</span></span>
+                        <span class="bg-gray-200 dark:bg-gray-600 px-3 py-1 rounded-full text-xs" id="themeText">Light</span>
+                    </button>
+                    <button onclick="toggleLanguage()" class="w-full bg-white dark:bg-gray-700 p-3 sm:p-4 rounded-xl shadow-sm hover:shadow-md transition flex justify-between items-center text-sm sm:text-base">
+                        <span><i class="fas fa-language mr-2"></i> <span id="labelLang">Til</span></span>
+                        <span class="bg-gray-200 dark:bg-gray-600 px-3 py-1 rounded-full text-xs" id="langText">O'zbek</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL OYNA -->
+    <div id="newItemModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md shadow-2xl p-6 fade-in relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 text-xl"><i class="fas fa-times"></i></button>
+            <h2 class="text-xl font-bold mb-4 border-b pb-2 dark:border-gray-700" id="modalTitle">Yangi ma'lumot qo'shish</h2>
+            <form id="newItemForm" class="space-y-3" onsubmit="saveNewItem(event)">
+                <div id="formFields"></div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg mt-2 shadow transition"><span id="modalSaveBtn">Saqlash</span></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT MANTIQ -->
+    <script>
+        // --- 1. MA'LUMOTLAR BAZASI (Default o'lchamlar bilan) ---
+        let state = {
+            ammoTypes: [
+                { id: 1, name: "5.45 mm Patron", length: 45, width: 35, height: 20, weight: 18 },
+                { id: 2, name: "7.62 mm Patron", length: 50, width: 40, height: 25, weight: 25 },
+                { id: 3, name: "12.7 mm Patron", length: 60, width: 45, height: 30, weight: 35 },
+                { id: 4, name: "14.5 mm Patron", length: 70, width: 55, height: 35, weight: 45 }
+            ],
+            transportTypes: [
+                { id: 10, name: "ZIL-131", length: 360, width: 220, height: 50, maxWeight: 3500 },
+                { id: 11, name: "KamAZ-5350", length: 490, width: 232, height: 60, maxWeight: 6000 },
+                { id: 12, name: "KamAZ-4310", length: 420, width: 230, height: 60, maxWeight: 5000 },
+                { id: 13, name: "Ural-4320", length: 450, width: 242, height: 70, maxWeight: 7000 }
+            ],
+            selectedAmmo: [], 
+            selectedTrans: [], 
+            isDark: false,
+            isUz: true
+        };
+
+        // Tarjimalar (O'zbek va Rus)
+        const lang = {
+            uz: {
+                labelAmmo: "O'q-dorilar", labelSelectAmmo: "Oq dori tanlash", labelNewAmmo: "Yangi oq dori",
+                labelNoAmmo: "Hozircha oq-dori tanlanmagan", labelTransport: "Transport", labelSelectTrans: "Transport tanlash",
+                labelNewTrans: "Yangi transport", labelNoTrans: "Hozircha transport tanlanmagan", labelDist: "Masofa (km)",
+                labelSpeed: "Tezlik (km/h)", labelCalc: "HISOBLASH", labelWelcome: "Assalomu alaykum! Hush kelibsiz!",
+                labelSettings: "Sozlamalar", labelTheme: "Mavzu", labelLang: "Til",
+                modalAddAmmo: "Yangi o'q-dori qo'shish", modalAddTrans: "Yangi transport qo'shish",
+                saveBtn: "Saqlash", closeBtn: "Yopish",
+                placeWeight: "Vazni (kg)", placeLength: "Bo'yi (sm)", placeWidth: "Eni (sm)", placeHeight: "Balandligi (sm)"
+            },
+            ru: {
+                labelAmmo: "Боеприпасы", labelSelectAmmo: "Выбрать боеприпас", labelNewAmmo: "Добавить боеприпас",
+                labelNoAmmo: "Боеприпасы не выбраны", labelTransport: "Транспорт", labelSelectTrans: "Выбрать транспорт",
+                labelNewTrans: "Добавить транспорт", labelNoTrans: "Транспорт не выбран", labelDist: "Расстояние (км)",
+                labelSpeed: "Скорость (км/ч)", labelCalc: "РАСЧЕТ", labelWelcome: "Ассаламу алейкум! Добро пожаловать!",
+                labelSettings: "Настройки", labelTheme: "Тема", labelLang: "Язык",
+                modalAddAmmo: "Добавить боеприпас", modalAddTrans: "Добавить транспорт",
+                saveBtn: "Сохранить", closeBtn: "Закрыть",
+                placeWeight: "Вес (кг)", placeLength: "Длина (см)", placeWidth: "Ширина (см)", placeHeight: "Высота (см)"
+            }
+        };
+
+        // --- 2. UI FUNKSIYALARI (Render) ---
+        function renderUI() {
+            // Ammo list
+            const list = document.getElementById('selectedAmmoList');
+            const emptyMsg = document.getElementById('emptyAmmoMsg');
+            const countBadge = document.getElementById('ammoCount');
+            
+            list.innerHTML = '';
+            if(state.selectedAmmo.length === 0) {
+                list.appendChild(emptyMsg);
+                countBadge.innerText = "0";
+            } else {
+                countBadge.innerText = state.selectedAmmo.length;
+                state.selectedAmmo.forEach((item, index) => {
+                    const ammo = state.ammoTypes.find(t => t.id === item.typeId);
+                    const div = document.createElement('div');
+                    div.className = "flex items-center justify-between bg-white dark:bg-gray-700 p-2 sm:p-3 rounded-xl shadow-sm border dark:border-gray-600 fade-in";
+                    div.innerHTML = `
+                        <div class="flex-1 pr-2">
+                            <span class="font-bold text-sm block truncate">${ammo.name}</span>
+                            <div class="flex items-center gap-2 mt-1">
+                                <input type="number" min="1" value="${item.count}" onchange="updateAmmoCount(${index}, this.value)" class="w-14 sm:w-16 bg-gray-50 dark:bg-gray-800 p-1 rounded text-center text-sm border dark:border-gray-500">
+                                <span class="text-xs text-gray-400">dona</span>
+                            </div>
+                        </div>
+                        <button onclick="removeAmmo(${index})" class="text-red-500 hover:text-red-700 hover:bg-red-100 dark:hover:bg-red-900/30 p-2 rounded-full transition shrink-0">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+
+            // Transport list
+            const transList = document.getElementById('selectedTransList');
+            const emptyTrans = document.getElementById('emptyTransMsg');
+            const transBadge = document.getElementById('transCount');
+            
+            transList.innerHTML = '';
+            if(state.selectedTrans.length === 0) {
+                transList.appendChild(emptyTrans);
+                transBadge.innerText = "0";
+            } else {
+                transBadge.innerText = state.selectedTrans.length;
+                state.selectedTrans.forEach((item, index) => {
+                    const t = state.transportTypes.find(t => t.id === item.typeId);
+                    const span = document.createElement('span');
+                    span.className = "flex items-center gap-2 bg-white dark:bg-gray-700 px-3 py-1 rounded-full shadow-sm border dark:border-gray-600 fade-in text-sm";
+                    span.innerHTML = `
+                        ${t.name}
+                        <button onclick="removeTrans(${index})" class="text-red-400 hover:text-red-600 text-xs"><i class="fas fa-times"></i></button>
+                    `;
+                    transList.appendChild(span);
+                });
+            }
+
+            renderDropdowns();
+            translateUI();
+        }
+
+        function renderDropdowns() {
+            // Ammo Dropdown
+            const ammoContainer = document.getElementById('ammoListContainer');
+            ammoContainer.innerHTML = '';
+            state.ammoTypes.forEach(ammo => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition flex justify-between text-sm";
+                btn.innerHTML = `<span>${ammo.name}</span> <span class="text-xs text-gray-400">${ammo.length}x${ammo.width} sm</span>`;
+                btn.onclick = () => selectAmmo(ammo.id);
+                ammoContainer.appendChild(btn);
+            });
+
+            // Transport Dropdown
+            const transContainer = document.getElementById('transListContainer');
+            transContainer.innerHTML = '';
+            state.transportTypes.forEach(trans => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-lg transition flex justify-between text-sm";
+                btn.innerHTML = `<span>${trans.name}</span> <span class="text-xs text-gray-400">${trans.maxWeight}kg</span>`;
+                btn.onclick = () => selectTrans(trans.id);
+                transContainer.appendChild(btn);
+            });
+        }
+
+        // --- 3. ASOSIY LOGIKA ---
+        function selectAmmo(id) {
+            if(!state.selectedAmmo.find(a => a.typeId === id)) {
+                state.selectedAmmo.push({ typeId: id, count: 100 });
+                document.getElementById('ammoDropdown').classList.add('hidden');
+                renderUI();
+            }
+        }
+
+        function selectTrans(id) {
+            if(!state.selectedTrans.find(a => a.typeId === id)) {
+                state.selectedTrans.push({ typeId: id });
+                document.getElementById('transDropdown').classList.add('hidden');
+                renderUI();
+            }
+        }
+
+        function updateAmmoCount(index, val) {
+            state.selectedAmmo[index].count = parseInt(val) || 0;
+        }
+
+        function removeAmmo(index) { state.selectedAmmo.splice(index, 1); renderUI(); }
+        function removeTrans(index) { state.selectedTrans.splice(index, 1); renderUI(); }
+
+        // --- 4. MURAKKAB HISOB-KITOB MANTIGI (2 Usul) ---
+        function calculateLogistics() {
+            const reportContainer = document.getElementById('reportContainer');
+            const welcomeMsg = document.getElementById('welcomeMessage');
+            
+            const dist = parseInt(document.getElementById('distanceInput').value) || 0;
+            const speed = parseInt(document.getElementById('speedInput').value) || 0;
+
+            if(state.selectedAmmo.length === 0 || state.selectedTrans.length === 0) {
+                alert("Iltimos, kamida bitta o'q-dori va transport vositasini tanlang!");
+                return;
+            }
+
+            if(welcomeMsg) welcomeMsg.remove();
+
+            // Ma'lumotlarni tayyorlash
+            let remainingAmmo = state.selectedAmmo.map(item => {
+                const ammo = state.ammoTypes.find(t => t.id === item.typeId);
+                return {
+                    name: ammo.name,
+                    count: item.count,
+                    length: ammo.length, width: ammo.width, height: ammo.height,
+                    weight: ammo.weight,
+                    volume: (ammo.length/100 * ammo.width/100 * ammo.height/100)
+                };
+            });
+
+            let vehicles = state.selectedTrans.map(item => {
+                const tr = state.transportTypes.find(t => t.id === item.typeId);
+                return {
+                    name: tr.name,
+                    maxWeight: tr.maxWeight,
+                    maxVolume: (tr.length/100 * tr.width/100 * tr.height/100),
+                    currentWeight: 0, currentVolume: 0,
+                    loadHistory: []
+                };
+            });
+
+            let reportHTML = "";
+            let overallStatus = "✅ Muvaffaqiyatli!";
+            let overallColor = "text-green-400";
+
+            // Umumiy sig'imlarni hisoblash
+            let totalCapWeight = vehicles.reduce((s, v) => s + v.maxWeight, 0);
+            let totalCapVol = vehicles.reduce((s, v) => s + v.maxVolume, 0);
+            let totalAmmoWeight = remainingAmmo.reduce((s, a) => s + (a.weight * a.count), 0);
+            let totalAmmoVol = remainingAmmo.reduce((s, a) => s + (a.volume * a.count), 0);
+
+            // 1-USUL: Sig'im yetarli bo'lsa, optimal bo'lib o'tish
+            if(totalAmmoWeight <= totalCapWeight && totalAmmoVol <= totalCapVol) {
+                let vIdx = 0; // Mashina indeksi
+                
+                for(let i = 0; i < remainingAmmo.length; i++) {
+                    let ammo = remainingAmmo[i];
+                    
+                    while(ammo.count > 0 && vIdx < vehicles.length) {
+                        let v = vehicles[vIdx];
+                        let spaceW = v.maxWeight - v.currentWeight;
+                        let spaceV = v.maxVolume - v.currentVolume;
+                        
+                        let fitByWeight = Math.floor(spaceW / ammo.weight);
+                        let fitByVol = Math.floor(spaceV / ammo.volume);
+                        let fitCount = Math.min(fitByWeight, fitByVol, ammo.count);
+
+                        if(fitCount > 0) {
+                            v.currentWeight += fitCount * ammo.weight;
+                            v.currentVolume += fitCount * ammo.volume;
+                            v.loadHistory.push(`${fitCount} ta ${ammo.name}`);
+                            ammo.count -= fitCount;
+                        } else {
+                            vIdx++; // Keyingi mashinaga o't
+                            if(vIdx >= vehicles.length) break;
+                        }
+                    }
+                }
+
+                // Hisobotni tayyorlash
+                reportHTML = `<div class="font-bold mb-3 text-blue-300">📦 1-Usul: Optimal eshelonlashtirish</div>`;
+                
+                vehicles.forEach((v, idx) => {
+                    let pW = ((v.currentWeight / v.maxWeight) * 100).toFixed(1);
+                    let pV = ((v.currentVolume / v.maxVolume) * 100).toFixed(1);
+                    let bgColor = (pW > 90) ? "border-green-500" : "border-yellow-500";
+                    
+                    reportHTML += `
+                        <div class="bg-gray-700/50 p-3 rounded-lg mb-2 border-l-4 ${bgColor} text-sm">
+                            <div class="font-bold text-white">${idx+1}-${v.name}</div>
+                            <div class="text-gray-300 text-xs">Yuklangan: ${v.loadHistory.join(', ') || 'Bo'sh'}</div>
+                            <div class="text-gray-400 text-xs mt-1">Og'irlik: ${v.currentWeight.toFixed(0)} / ${v.maxWeight} kg (${pW}%) | Hajm: ${v.currentVolume.toFixed(2)} / ${v.maxVolume.toFixed(2)} m3 (${pV}%)</div>
+                        </div>
+                    `;
+                });
+
+            } else {
+                // 2-USUL: Sig'im yetmasa
+                overallStatus = "⚠️ DIQQAT! Sig'im yetarli emas!";
+                overallColor = "text-red-400";
+                
+                let diffW = (totalAmmoWeight - totalCapWeight).toFixed(1);
+                let diffV = (totalAmmoVol - totalCapVol).toFixed(2);
+                
+                reportHTML = `
+                    <div class="font-bold mb-3 text-red-300">📦 2-Usul: Sig'im tahlili</div>
+                    <div class="bg-red-900/40 p-3 rounded-lg border-l-4 border-red-500 mb-2 text-sm">
+                        <div class="font-bold text-red-300">Joy yetishmayapti!</div>
+                        <div class="text-gray-300">Yana <b class="text-white">${diffW} kg</b> og'irlik va <b class="text-white">${diffV} m3</b> hajm uchun qo'shimcha transport kerak.</div>
+                    </div>
+                `;
+                
+                vehicles.forEach((v, idx) => {
+                    reportHTML += `
+                        <div class="bg-gray-700/50 p-2 rounded-lg mb-1 text-sm border-l-4 border-blue-500">
+                            ${idx+1}-${v.name}: Bo'sh joy (Og'irlik: ${v.maxWeight}kg, Hajm: ${v.maxVolume.toFixed(2)} m3)
+                        </div>
+                    `;
+                });
+            }
+
+            // --- YAKUNIY HISOBOT ---
+            const now = new Date();
+            const timeString = now.toLocaleString('uz-UZ');
+
+            let routeInfo = "";
+            if (dist > 0 && speed > 0) {
+                let timeHours = (dist / speed).toFixed(1);
+                routeInfo = `<div class="mt-2 text-xs text-gray-300 border-t border-gray-600 pt-2">🚛 Marsh vaqti: ${timeHours} soat (Masofa: ${dist} km, Tezlik: ${speed} km/h)</div>`;
+            }
+
+            const reportDiv = document.createElement('div');
+            reportDiv.className = "border-t border-gray-600 pt-4 fade-in";
+            reportDiv.innerHTML = `
+                <div class="text-[10px] text-gray-400 mb-2">🕒 ${timeString}</div>
+                <div class="${overallColor} text-lg font-bold mb-2">${overallStatus}</div>
+                <div class="text-sm text-gray-200 space-y-1">
+                    ${reportHTML}
+                </div>
+                ${routeInfo}
+            `;
+            
+            reportContainer.appendChild(reportDiv);
+            reportContainer.scrollTop = reportContainer.scrollHeight;
+        }
+
+        // --- 5. YANGI MA'LUMOT QO'SHISH (MODAL) ---
+        let modalType = '';
+
+        function openNewItemModal(type) {
+            modalType = type;
+            const modal = document.getElementById('newItemModal');
+            const title = document.getElementById('modalTitle');
+            const fields = document.getElementById('formFields');
+            const t = state.isUz ? lang.uz : lang.ru;
+            
+            modal.classList.remove('hidden');
+            
+            if(type === 'ammo') {
+                title.innerText = t.modalAddAmmo;
+                fields.innerHTML = `
+                    <input type="text" id="inpName" placeholder="Mas: 9 mm Patron yashigi" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="inpLength" placeholder="${t.placeLength}" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                        <input type="number" id="inpWidth" placeholder="${t.placeWidth}" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                        <input type="number" id="inpHeight" placeholder="${t.placeHeight}" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                        <input type="number" id="inpWeight" placeholder="${t.placeWeight}" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                    </div>
+                `;
+            } else {
+                title.innerText = t.modalAddTrans;
+                fields.innerHTML = `
+                    <input type="text" id="inpName" placeholder="Mas: MAZ-543" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="inpLength" placeholder="Plat. ${t.placeLength}" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                        <input type="number" id="inpWidth" placeholder="Plat. ${t.placeWidth}" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                        <input type="number" id="inpHeight" placeholder="${t.placeHeight}" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                        <input type="number" id="inpWeight" placeholder="Yuk ko'tarish (kg)" required class="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600 text-sm">
+                    </div>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('newItemModal').classList.add('hidden');
+        }
+
+        function saveNewItem(e) {
+            e.preventDefault();
+            const name = document.getElementById('inpName').value;
+            const length = parseFloat(document.getElementById('inpLength').value);
+            const width = parseFloat(document.getElementById('inpWidth').value);
+            const height = parseFloat(document.getElementById('inpHeight').value);
+            const weight = parseFloat(document.getElementById('inpWeight').value);
+
+            if(modalType === 'ammo') {
+                state.ammoTypes.push({ id: Date.now(), name, length, width, height, weight });
+            } else {
+                state.transportTypes.push({ id: Date.now(), name, length, width, height, maxWeight: weight });
+            }
+            closeModal();
+            renderUI();
+        }
+
+        // --- 6. SOZLAMALAR ---
+        function toggleTheme() {
+            state.isDark = !state.isDark;
+            if(state.isDark) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').className = "fas fa-sun text-lg";
+                document.getElementById('themeText').innerText = "Dark";
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('themeIcon').className = "fas fa-moon text-lg";
+                document.getElementById('themeText').innerText = "Light";
+            }
+        }
+
+        function toggleLanguage() {
+            state.isUz = !state.isUz;
+            document.getElementById('langBtn').innerText = state.isUz ? "UZ" : "RU";
+            document.getElementById('langText').innerText = state.isUz ? "O'zbek" : "Русский";
+            translateUI();
+        }
+
+        function translateUI() {
+            const t = state.isUz ? lang.uz : lang.ru;
+            for(const [key, val] of Object.entries(t)) {
+                const el = document.getElementById(key);
+                if(el) el.innerHTML = val;
+            }
+        }
+
+        // --- 7. BOSHLANG'ICH ISHGA TUSHIRISH ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('newItemModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+            renderUI();
+        });
+
+        // Dropdownlarni yopish uchun
+        function toggleAmmoMenu() {
+            document.getElementById('ammoDropdown').classList.toggle('hidden');
+            document.getElementById('transDropdown').classList.add('hidden');
+        }
+        function toggleTransMenu() {
+            document.getElementById('transDropdown').classList.toggle('hidden');
+            document.getElementById('ammoDropdown').classList.add('hidden');
+        }
+        document.addEventListener('click', function(e) {
+            if(!e.target.closest('#addAmmoBtn') && !e.target.closest('#ammoDropdown')) {
+                document.getElementById('ammoDropdown').classList.add('hidden');
+            }
+            if(!e.target.closest('#addTransBtn') && !e.target.closest('#transDropdown')) {
+                document.getElementById('transDropdown').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

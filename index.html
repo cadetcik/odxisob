@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAQA — Перевозка и Эшелонирование Боеприпасов</title>
+    <link rel="icon" type="image/png" href="bullet.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { military: '#14532d' } } }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-100 min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="app-header sticky top-0 z-20 w-full px-4 py-3 sm:px-6 text-white relative">
+        <h1 class="app-title text-center mx-auto max-w-3xl" id="appTitle">
+            <span class="app-title-icon"><i class="fas fa-shield-alt"></i></span>
+            <span>Перевозка и Эшелонирование Боеприпасов</span>
+        </h1>
+        <div class="header-actions flex items-center gap-1.5 sm:gap-2">
+            <button onclick="toggleLanguage()" class="header-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold" id="langBtn">UZ</button>
+            <button onclick="toggleTheme()" class="header-btn p-2 rounded-lg"><i class="fas fa-moon text-sm sm:text-base" id="themeIcon"></i></button>
+            <button onclick="toggleDbPanel()" class="header-btn p-2 rounded-lg" title="Ma'lumotlar bazasi">
+                <i class="fas fa-database text-sm sm:text-base"></i>
+            </button>
+            <button onclick="toggleHistory()" class="header-btn p-2 rounded-lg relative" title="Hisobotlar tarixi">
+                <i class="fas fa-history text-sm sm:text-base"></i>
+                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] sm:text-[10px] rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center font-bold" id="historyCount" style="display:none;">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ASOSIY MAZMUN -->
+    <main class="flex-1 w-full max-w-[1680px] mx-auto p-3 sm:p-4 lg:p-5">
+        <div class="main-card bg-white dark:bg-gray-800 rounded-2xl overflow-hidden flex flex-col lg:flex-row h-auto lg:min-h-[92vh]">
+
+            <!-- CHAP: O'q-dori + Transport -->
+            <div class="lg:w-[28%] w-full p-4 border-r border-gray-200 dark:border-gray-700 flex flex-col gap-2 panel-section shrink-0 h-[calc(92vh-2rem)]">
+
+                <!-- O'q-dorilar -->
+                <div class="flex-1 flex flex-col min-h-0">
+                    <h2 class="section-title font-bold text-base sm:text-lg flex justify-between items-center shrink-0 text-gray-800 dark:text-white">
+                        <span id="labelAmmo">Боеприпасы</span>
+                        <span class="badge-count text-white rounded-full px-2 py-0.5 text-xs" id="ammoCount">0</span>
+                    </h2>
+
+                    <div class="relative mt-2 shrink-0">
+                        <button id="addAmmoBtn" onclick="toggleAmmoMenu()"
+                            class="add-btn w-full bg-white dark:bg-gray-700 rounded-xl py-2.5 flex items-center justify-center gap-2 shadow-sm text-xs sm:text-sm font-medium text-gray-800 dark:text-white">
+                            <i class="fas fa-plus text-green-600"></i>
+                            <span id="labelSelectAmmo">Выбрать боеприпас</span>
+                        </button>
+
+                        <div id="ammoDropdown" class="hidden dropdown-panel bg-white dark:bg-gray-700 rounded-xl p-3 absolute z-20 w-full mt-2 slide-down">
+                            <div class="relative mb-2">
+                                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                <input type="text" id="ammoSearch" placeholder="Qidirish..." oninput="filterAmmoList()"
+                                    class="w-full bg-gray-100 dark:bg-gray-600 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:ring-2 focus:ring-green-500 text-gray-900 dark:text-white">
+                            </div>
+                            <div class="space-y-0.5 max-h-44 overflow-y-auto" id="ammoListContainer"></div>
+                            <button onclick="openNewItemModal('ammo')"
+                                class="w-full mt-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition text-xs sm:text-sm font-medium shadow">
+                                <i class="fas fa-plus-circle"></i>
+                                <span id="labelNewAmmo">Добавить боеприпас</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="selectedAmmoList" class="flex-1 mt-2 space-y-1 overflow-y-auto pr-1 min-h-0">
+                        <div class="text-gray-400 text-center py-4 text-xs italic" id="emptyAmmoMsg">
+                            <i class="fas fa-box-open text-2xl mb-2 block opacity-40"></i>
+                            <span id="labelNoAmmo">Боеприпасы не выбраны</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transport vositalari -->
+                <div class="flex-1 flex flex-col min-h-0 border-t border-gray-200 dark:border-gray-700 pt-2">
+                    <h2 class="section-title font-bold text-base sm:text-lg flex justify-between items-center shrink-0 text-gray-800 dark:text-white">
+                        <span id="labelTransport">Транспортные средства</span>
+                        <span class="badge-count text-white rounded-full px-2 py-0.5 text-xs" id="transCount">0</span>
+                    </h2>
+
+                    <div class="relative mt-2 shrink-0">
+                        <button id="addTransBtn" onclick="toggleTransMenu()"
+                            class="add-btn w-full bg-white dark:bg-gray-700 rounded-xl py-2.5 flex items-center justify-center gap-2 shadow-sm text-xs sm:text-sm font-medium text-gray-800 dark:text-white">
+                            <i class="fas fa-truck text-blue-600"></i>
+                            <span id="labelSelectTrans">Выбрать транспорт</span>
+                        </button>
+
+                        <div id="transDropdown" class="hidden dropdown-panel bg-white dark:bg-gray-700 rounded-xl p-3 absolute z-20 w-full mt-2 slide-down">
+                            <div class="relative mb-2">
+                                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                <input type="text" id="transSearch" placeholder="Qidirish..." oninput="filterTransList()"
+                                    class="w-full bg-gray-100 dark:bg-gray-600 rounded-lg pl-8 pr-3 py-2 text-xs outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-white">
+                            </div>
+                            <div class="space-y-0.5 max-h-44 overflow-y-auto" id="transListContainer"></div>
+                            <button onclick="openNewItemModal('trans')"
+                                class="w-full mt-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-2 rounded-lg flex items-center justify-center gap-2 transition text-xs sm:text-sm font-medium shadow">
+                                <i class="fas fa-plus-circle"></i>
+                                <span id="labelNewTrans">Добавить транспорт</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="selectedTransList" class="flex-1 mt-2 space-y-1 overflow-y-auto pr-1 min-h-0">
+                        <div class="text-gray-400 text-xs italic text-center py-3" id="emptyTransMsg">
+                            <i class="fas fa-truck text-2xl mb-2 block opacity-40"></i>
+                            <span id="labelNoTrans">Транспорт не выбран</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- O'RTA: Marsh hisobi & Hisobot -->
+            <div class="lg:flex-1 w-full p-4 flex flex-col gap-3 border-r border-gray-200 dark:border-gray-700 min-h-0 min-w-0">
+
+                <h2 class="section-title font-bold text-base sm:text-lg flex justify-between items-center shrink-0 text-gray-800 dark:text-white">
+                    <span id="labelStats">Маршрутный расчет</span>
+                </h2>
+
+                <div class="grid grid-cols-2 gap-3 panel-section p-3 rounded-xl shrink-0">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5 text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-road mr-1"></i><span id="labelDist">Расстояние (км)</span>
+                        </label>
+                        <input type="number" id="distanceInput" min="0"
+                            class="w-full bg-white dark:bg-gray-700 rounded-lg p-2.5 border dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none text-sm text-gray-900 dark:text-white"
+                            placeholder="0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5 text-gray-500 dark:text-gray-400">
+                            <i class="fas fa-tachometer-alt mr-1"></i><span id="labelSpeed">Скорость (км/ч)</span>
+                        </label>
+                        <input type="number" id="speedInput" min="0"
+                            class="w-full bg-white dark:bg-gray-700 rounded-lg p-2.5 border dark:border-gray-600 focus:ring-2 focus:ring-blue-500 outline-none text-sm text-gray-900 dark:text-white"
+                            placeholder="0">
+                    </div>
+                </div>
+
+                <button onclick="calculateLogistics()"
+                    class="calc-btn w-full text-white font-bold py-4 rounded-xl text-base sm:text-lg shrink-0" id="calcBtn">
+                    <i class="fas fa-calculator mr-2"></i>
+                    <span id="labelCalc">РАСЧЕТ</span>
+                </button>
+
+                <!-- Hisobot -->
+                <div class="report-box rounded-xl p-3 sm:p-4 flex-1 min-h-[300px] max-h-[500px] overflow-y-auto flex flex-col gap-3 text-white relative" id="reportContainer">
+                    <div id="welcomeMessage" class="welcome-text text-green-400 text-center text-base sm:text-lg font-bold h-full flex flex-col items-center justify-center fade-in">
+                        <i class="fas fa-clipboard-list text-4xl mb-3 opacity-50"></i>
+                        <span id="labelWelcome">Ассаламу алейкум! Добро пожаловать!</span>
+                    </div>
+                    <div id="reportContent" class="flex-1 overflow-y-auto min-h-0 max-h-full"></div>
+                </div>
+            </div>
+
+            <!-- O'NG: Ma'lumotlar bazasi -->
+            <div id="dbPanel" class="lg:w-[22%] w-full p-4 panel-section flex flex-col gap-4 shrink-0 hidden lg:flex">
+                <div class="db-panel bg-white dark:bg-gray-700 rounded-xl shadow-sm flex-1 flex flex-col overflow-hidden min-h-[200px]">
+                    <div class="p-3 border-b dark:border-gray-600 shrink-0 flex justify-between items-center">
+                        <h3 class="font-bold text-sm flex items-center gap-2 text-gray-800 dark:text-white">
+                            <i class="fas fa-database text-green-600"></i>
+                            <span id="labelDatabase">База данных</span>
+                        </h3>
+                        <button onclick="toggleDbModal()" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white">
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
+                    </div>
+                    <div class="flex-1 flex items-center justify-center text-gray-400 text-sm">
+                        <div class="text-center">
+                            <i class="fas fa-database text-4xl mb-2 block opacity-30"></i>
+                            <span>Bazani ko'rish uchun</span>
+                            <br>
+                            <span class="text-xs">📊 tugmasini bosing</span>
+                        </div>
+                    </div>
+                    <div class="p-2 border-t dark:border-gray-600 text-[10px] text-gray-400 text-center shrink-0">
+                        <span id="labelDbTotal">Всего в базе</span>: <span id="dbCustomCount" class="font-semibold text-purple-500">0</span> добавлено
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MA'LUMOTLAR BAZASI MODAL OYNASI -->
+    <div id="dbModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-4xl h-[85vh] max-h-[85vh] flex flex-col shadow-2xl border border-gray-300 dark:border-gray-700">
+            <div class="flex items-center justify-between p-4 border-b border-gray-300 dark:border-gray-700 shrink-0">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-3">
+                    <i class="fas fa-database text-green-600 dark:text-green-400 text-2xl"></i>
+                    <span id="labelDatabase">База данных</span>
+                </h3>
+                <button onclick="toggleDbModal()" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="p-3 border-b border-gray-300 dark:border-gray-700 shrink-0">
+                <div class="flex gap-4 text-sm">
+                    <button id="dbModalTabAmmo" onclick="switchDbModalTab('ammo')" class="tab-btn active pb-1 text-gray-700 dark:text-white">
+                        <span id="labelDbAmmo">Боеприпасы</span> (<span id="dbModalAmmoCount">0</span>)
+                    </button>
+                    <button id="dbModalTabTrans" onclick="switchDbModalTab('trans')" class="tab-btn pb-1 text-gray-700 dark:text-white">
+                        <span id="labelDbTrans">Транспорт</span> (<span id="dbModalTransCount">0</span>)
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-3" id="dbModalList"></div>
+            <div class="p-3 border-t border-gray-300 dark:border-gray-700 shrink-0 flex justify-between items-center">
+                <span class="text-sm text-gray-600 dark:text-gray-400">
+                    <span id="labelDbTotal">Всего в базе</span>: <span id="dbModalCustomCount" class="font-semibold text-purple-600 dark:text-purple-400">0</span> добавлено
+                </span>
+                <button onclick="toggleDbModal()" class="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 transition px-4 py-2 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/30">
+                    <i class="fas fa-check mr-2"></i> Yopish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISOBOTLAR TARIXI MODAL OYNASI -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-6xl h-[90vh] max-h-[90vh] flex flex-col shadow-2xl border border-gray-300 dark:border-gray-700">
+            <div class="flex items-center justify-between p-4 border-b border-gray-300 dark:border-gray-700 shrink-0">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-3">
+                    <i class="fas fa-history text-blue-600 dark:text-blue-400 text-2xl"></i>
+                    <span id="historyTitle">История отчетов</span>
+                </h3>
+                <button onclick="toggleHistory()" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white transition p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4" id="historyList">
+                <div class="text-gray-400 text-center py-20">
+                    <i class="fas fa-inbox text-6xl mb-4 opacity-30 block"></i>
+                    <span class="text-lg" id="historyEmpty">История отчетов пуста</span>
+                </div>
+            </div>
+            <div class="p-3 border-t border-gray-300 dark:border-gray-700 shrink-0 flex justify-between items-center">
+                <span class="text-sm text-gray-600 dark:text-gray-400" id="historyTotal">Всего: 0 отчетов</span>
+                <button onclick="clearHistory()" class="text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition px-4 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30">
+                    <i class="fas fa-trash-alt mr-2"></i> <span id="historyClear">Очистить все</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- YANGI MA'LUMOT QO'SHISH MODAL OYNASI -->
+    <div id="newItemModal" class="hidden modal-overlay fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="modal-content bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 fade-in relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 text-xl transition">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2 class="text-xl font-bold mb-1 text-gray-800 dark:text-white" id="modalTitle">Добавить данные</h2>
+            <p class="text-xs text-gray-400 mb-4" id="modalSubtext">Сохраняется в базу данных</p>
+            <form id="newItemForm" class="space-y-3" onsubmit="saveNewItem(event)">
+                <div id="formFields"></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 rounded-lg mt-2 shadow transition">
+                    <i class="fas fa-save mr-2"></i><span id="modalSaveBtn">Сохранить</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="js/database.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
